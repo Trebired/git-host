@@ -11,8 +11,6 @@ import { text } from "#62f869522d1f";
 import type { RunnerLaunch } from "#hzv9f3wx9ez9";
 
 const RUNNER_BINARY_NAMES = {
-  "darwin-arm64": "git-host-actions-runner-darwin-arm64",
-  "darwin-x64": "git-host-actions-runner-darwin-x64",
   "linux-arm64": "git-host-actions-runner-linux-arm64-gnu",
   "linux-x64": "git-host-actions-runner-linux-x64-gnu",
 } satisfies Record<string, string>;

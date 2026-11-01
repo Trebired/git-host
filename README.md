@@ -621,7 +621,7 @@ Host requirement: `git` available on the host
 
 
 
-For the packaged Actions runner binaries, the published package ships Linux GNU and macOS builds. If you are working locally from source, the runtime can also fall back to the TypeScript runner path when a packaged binary is not present.
+For the packaged Actions runner binaries, the published package ships Linux GNU builds. If you are working locally from source, the runtime can also fall back to the TypeScript runner path when a packaged binary is not present.
 
 ### Packaging
 
@@ -635,8 +635,6 @@ Repository Actions workflow binaries are built in CI for:
 
 - Linux x64 GNU
 - Linux arm64 GNU
-- macOS x64
-- macOS arm64
 
 ## Public API
 

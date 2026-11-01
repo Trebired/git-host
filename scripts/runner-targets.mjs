@@ -3,15 +3,11 @@ import fs from "node:fs";
 const TARGET_RUNNER_NAMES = new Map([
     ["x86_64-unknown-linux-gnu", "git-host-actions-runner-linux-x64-gnu"],
     ["aarch64-unknown-linux-gnu", "git-host-actions-runner-linux-arm64-gnu"],
-    ["x86_64-apple-darwin", "git-host-actions-runner-darwin-x64"],
-    ["aarch64-apple-darwin", "git-host-actions-runner-darwin-arm64"],
 ]);
 
 const RELEASE_RUNNER_TARGETS = [
   "x86_64-unknown-linux-gnu",
   "aarch64-unknown-linux-gnu",
-  "x86_64-apple-darwin",
-  "aarch64-apple-darwin",
 ];
 
 function linuxLibcVariant() {
@@ -31,12 +27,6 @@ function expectedHostRunnerName() {
     return "";
   }
 
-  if (process.platform === "darwin") {
-    if (process.arch === "x64") return "git-host-actions-runner-darwin-x64";
-    if (process.arch === "arm64") return "git-host-actions-runner-darwin-arm64";
-    return "";
-  }
-
   return "";
 }
 
@@ -52,10 +42,6 @@ function runnerBuildConfigForTarget(target) {
     return { GOARCH: "amd64", GOOS: "linux" };
     case "aarch64-unknown-linux-gnu":
     return { GOARCH: "arm64", GOOS: "linux" };
-    case "x86_64-apple-darwin":
-    return { GOARCH: "amd64", GOOS: "darwin" };
-    case "aarch64-apple-darwin":
-    return { GOARCH: "arm64", GOOS: "darwin" };
     default:
     throw new Error(`unsupported-runner-target: ${target}`);
   }
@@ -68,11 +54,6 @@ function hostRunnerTarget() {
     }
     if (process.arch === "x64") return "x86_64-unknown-linux-gnu";
     if (process.arch === "arm64") return "aarch64-unknown-linux-gnu";
-  }
-
-  if (process.platform === "darwin") {
-    if (process.arch === "x64") return "x86_64-apple-darwin";
-    if (process.arch === "arm64") return "aarch64-apple-darwin";
   }
 
   throw new Error(`unsupported-host-runner-target: ${process.platform}-${process.arch}`);
