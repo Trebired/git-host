@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.3
+
+- Raised the dependency ranges to the current releases: `@trebired/logger-adapter` to `^0.8.2`, `@trebired/result` to `^1.4.1`, `@trebired/utils` to `^0.9.7`.
+- The packaged Actions runner ships for Linux GNU only, x64 and arm64. The darwin builds are gone from the release matrix, so on macOS the runtime falls back to the TypeScript runner unless `runnerBinaryPath` names a binary.
+- Moved the repository's own Code Discipline config to `@trebired/code-discipline` 8 and the named preset `@trebired/configs/code-discipline/preset_01` from `@trebired/configs` 0.6.0.
+
 ## 3.3.2
 
 - Moved to `@trebired/logger-adapter` 0.6.0, which depends on `@trebired/logger` 3.0.0.
