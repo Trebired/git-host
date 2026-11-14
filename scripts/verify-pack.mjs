@@ -14,7 +14,6 @@ const log = resolveLogger({ source: "@trebired/git-host" });
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoot = path.join(rootDir, ".tmp", "verify-pack");
-const npmCacheDir = path.join(tempRoot, "npm-cache");
 const nodeTypesDir = path.join(rootDir, "node_modules", "@types", "node");
 const tscBin = path.join(rootDir, "node_modules", "typescript", "bin", "tsc");
 
@@ -41,33 +40,17 @@ async function resetTempRoot() {
   await fs.mkdir(tempRoot, {
       recursive: true,
   });
-  await fs.mkdir(npmCacheDir, {
-      recursive: true,
-  });
 }
 
 function packPackage() {
-  const stdoutPath = path.join(tempRoot, "pack-output.json");
-
-  execFileSync("sh", [
-      "-lc",
-      `npm pack --json > ${shellEscape(stdoutPath)}`,
-    ], {
-      ...createNpmOptions(rootDir),
-      stdio: ["ignore", "inherit", "inherit"],
-  });
-
-  const stdout = execFileSync("cat", [stdoutPath], {
+  const stdout = execFileSync("bun", ["pm", "pack", "--quiet", "--destination", tempRoot], {
+      cwd: rootDir,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "inherit"],
-  });
-  const [entry] = JSON.parse(stdout);
-
-  if (!entry?.filename) {
-    throw new Error("npm pack did not return a tarball filename.");
-  }
-
-  return path.join(rootDir, entry.filename);
+  }).trim();
+  const filename = stdout.split("\n").map((line) => line.trim()).filter(Boolean).pop();
+  if (!filename) throw new Error("bun pm pack did not return a tarball filename.");
+  return path.isAbsolute(filename) ? filename : path.join(tempRoot, filename);
 }
 
 function listTarEntries(tarballPath) {
@@ -234,8 +217,8 @@ async function writeConsumerFixtures(consumerDir) {
 }
 
 function runConsumerInstall(consumerDir) {
-  execFileSync("npm", ["install", "--ignore-scripts"], {
-      ...createNpmOptions(consumerDir),
+  execFileSync("bun", ["install", "--ignore-scripts"], {
+      cwd: consumerDir,
       stdio: "inherit",
   });
 }
@@ -266,18 +249,4 @@ async function runConsumerSmokeTest(tarballPath) {
   runConsumerRuntimeCheck(consumerDir);
 }
 
-function createNpmOptions(cwd) {
-  return {
-    cwd,
-    env: {
-      ...process.env,
-      npm_config_cache: npmCacheDir,
-    },
-  };
-}
-
-function shellEscape(value) {
-  return `'${String(value).replace(/'/gu, `'\\''`)}'`;
-  }
-
-  await main();
+await main();
