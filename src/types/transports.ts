@@ -24,8 +24,6 @@ type GitApiResource =
 |"diff"
 |"fork_sync"
 |"forks"
-|"linguist"
-|"linguist_socket"
 |"overview"
 |"release"
 |"releases"

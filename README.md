@@ -608,7 +608,6 @@ The package exposes backend API helpers:
 
 - `createGitApiHandler()`
 - `createGitForgeApiHandler()`
-- `createGitApiSocketServer()`
 - `createGitForgeSocketServer()`
 
 The forge socket server supports live workflow run viewing with replay from a sequence cursor so disconnected clients can catch up from persisted events.
@@ -643,6 +642,12 @@ The package exposes the documented runtime functions, constants, and types throu
 Entrypoints:
 
 - `@trebired/git-host`
+
+## Migration Notes
+
+### 4.0.0
+
+Language detection and tree formatting moved to `@trebired/code-insights`, which scans a repository in a native engine with live progress. `readLinguist`, `readRepositoryLinguist`, `readRepositoryAnalysis`, `createGitApiSocketServer`, `nestTreeEntries`, `formatTreeAscii`, the `linguist`, `onLinguistProgress`, `ascii` and `nested` tree options, `includeLanguage` on `readFile`, and the `linguist` JSON API action are removed. Use `scanRepository()` for languages and the tree, and `detectLanguage()` for one file.
 
 ## What It Does Not Do
 

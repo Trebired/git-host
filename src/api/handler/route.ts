@@ -22,7 +22,6 @@ function isDirectRepositoryAction(action: GitApiResource | "unknown") {
   ||action === "tree"
   ||action === "blob"
   ||action === "diff"
-  ||action === "linguist"
   ||action === "blame"
   ||action === "search"
   ||action === "archive";

@@ -3,22 +3,18 @@ import type {
   GitDirectorySnapshot,
   GitFileSnapshot,
   GitInspectionTargetResolved,
-  GitLinguistProgressEvent,
   GitRepositoryHandle,
-  GitRepositoryLinguist,
   GitTreeEntry,
   GitTreeSnapshot,
-  MaybePromise,
   ReadDirectoryOptions,
   ReadFileOptions,
   ReadTreeOptions,
 } from "#14021226ec9b";
-import { readRepositoryBlob, readRepositoryLinguist, readRepositoryTreeEntries } from "#632ac808a058";
+import { readRepositoryBlob, readRepositoryTreeEntries } from "#632ac808a058";
 import { resolveTreeEntryIcon } from "#2ebf9ed6336f";
-import { formatTreeAscii, nestTreeEntries, normalizeDirectoryEntry } from "./tree.js";
+import { normalizeDirectoryEntry } from "./tree.js";
 import {
   countTextLines,
-  createEmptyLinguistSnapshot,
   createInspectionProgressReporter,
   getParentPath,
   inspectionSnapshotRef,
@@ -33,13 +29,11 @@ async function readEntriesForTarget(
   target: GitInspectionTargetResolved,
   options: {
     icons?: boolean;
-    linguist?: boolean;
-    onLinguistProgress?: (event: GitLinguistProgressEvent) => MaybePromise<void>;
     path?: string;
     progress: ReturnType<typeof createInspectionProgressReporter>;
     recursive?: boolean;
   },
-): Promise<{entries:GitTreeEntry[];linguist:GitRepositoryLinguist|null}> {
+): Promise<GitTreeEntry[]> {
   const path = normalizeInspectionPath(options.path);
   await options.progress.emit("reading_tree", {
       commit: target.commit,
@@ -63,32 +57,8 @@ async function readEntriesForTarget(
     });
   }
 
-  let linguist: GitRepositoryLinguist | null = null;
-  if (options.linguist === true) {
-    linguist = await readRepositoryLinguist(repository, {
-        async onProgress(event) {
-          if (typeof options.onLinguistProgress === "function") {
-            await options.onLinguistProgress(event);
-          }
-          await options.progress.emitLinguist(event);
-        },
-        ref: target.resolved_ref,
-    });
-  }
-
-  const entries = rawEntries.map((entry) => ({
-        ...entry,
-        ...(options.icons === true ? { icon: resolveTreeEntryIcon(entry) } : {}),
-        ...(options.linguist === true
-          ? {
-            language: linguist && Object.prototype.hasOwnProperty.call(linguist.files.results, entry.path)
-            ? linguist.files.results[entry.path]
-            : null,
-          }
-          : {}),
-  }));
-
-  return { entries, linguist };
+  if (options.icons !== true) return rawEntries;
+  return rawEntries.map((entry) => ({ ...entry, icon: resolveTreeEntryIcon(entry) }));
 }
 
 async function readRepositoryTree(
@@ -108,13 +78,9 @@ async function readRepositoryTree(
   const path = normalizeInspectionPath(options.path);
 
   if (target.state === "empty") {
-    const emptyLinguist = options.linguist === true ? createEmptyLinguistSnapshot(inspectionSnapshotRef(target)) : null;
     const snapshot: GitTreeSnapshot = {
-      ...(options.ascii === true ? { ascii: "" } : {}),
       empty: true,
       entries: [],
-      ...(options.linguist === true ? { linguist: emptyLinguist } : {}),
-      ...(options.nested === true ? { nested: [] } : {}),
       path,
       target,
     };
@@ -128,10 +94,8 @@ async function readRepositoryTree(
     return snapshot;
   }
 
-  const { entries, linguist } = await readEntriesForTarget(repository, target, {
+  const entries = await readEntriesForTarget(repository, target, {
       icons: options.icons,
-      linguist: options.linguist,
-      onLinguistProgress: options.onLinguistProgress,
       path,
       progress,
       recursive: options.recursive,
@@ -145,14 +109,9 @@ async function readRepositoryTree(
       source: "tree",
   });
 
-  const nested = options.nested === true ? nestTreeEntries(entries) : undefined;
-  const ascii = options.ascii === true ? formatTreeAscii(nested || nestTreeEntries(entries)) : undefined;
   const snapshot: GitTreeSnapshot = {
-    ...(ascii !== undefined ? { ascii } : {}),
     empty: false,
     entries,
-    ...(options.linguist === true ? { linguist } : {}),
-    ...(nested !== undefined ? { nested } : {}),
     path,
     target,
   };
@@ -175,8 +134,6 @@ async function readRepositoryDirectory(
   const path = normalizeInspectionPath(options.path);
   const tree = await readRepositoryTree(repository, {
       icons: options.icons,
-      linguist: options.linguist,
-      onLinguistProgress: options.onLinguistProgress,
       onProgress: options.onProgress,
       path,
       recursive: false,
@@ -264,7 +221,6 @@ async function readRepositoryFile(
       blob: null,
       empty: true,
       ...(options.includeIcon === true ? { icon: null } : {}),
-      ...(options.includeLanguage === true ? { language: null } : {}),
       line_count: null,
       parent_path: getParentPath(filePath),
       path: filePath,
@@ -287,15 +243,14 @@ async function readRepositoryFile(
   });
 
   let treeEntry: GitTreeEntry | null = null;
-  if (options.includeIcon === true || options.includeLanguage === true) {
+  if (options.includeIcon === true) {
     const treeEntries = await readEntriesForTarget(repository, target, {
-        icons: options.includeIcon,
-        linguist: options.includeLanguage,
+        icons: true,
         path: filePath,
         progress,
         recursive: false,
     });
-    treeEntry = treeEntries.entries.find((entry) => entry.path === filePath) || null;
+    treeEntry = treeEntries.find((entry) => entry.path === filePath) || null;
   }
 
   await progress.emit("enriching", {
@@ -316,7 +271,6 @@ async function readRepositoryFile(
     blob,
     empty: false,
     ...(options.includeIcon === true ? { icon: treeEntry ? (treeEntry.icon ?? null) : null } : {}),
-    ...(options.includeLanguage === true ? { language: treeEntry ? (treeEntry.language ?? null) : null } : {}),
     line_count: textContent == null ? null : countTextLines(textContent),
     parent_path: getParentPath(filePath),
     path: filePath,

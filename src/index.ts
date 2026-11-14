@@ -30,7 +30,6 @@ export {
   writeGitArchiveResponse,
   writeGitReleaseAssetResponse,
 } from "./api/handler/archive.js";
-export { createGitApiSocketServer } from "./api/socket/server.js";
 export { createGitForge } from "./core/create/git/forge.js";
 export { createGitForgeActivityRecorder } from "./core/activity.js";
 export { createGitForgeActionsRuntime, isTerminalRunStatus } from "./core/forge_actions.js";
@@ -52,13 +51,9 @@ export {
   readRepositoryBlob,
   readRepositoryCommit,
   readRepositoryCompare,
-  readRepositoryLinguist,
   searchRepository,
 } from "./core/inspect.js";
 export {
-  formatTreeAscii,
-  nestTreeEntries,
-  readRepositoryAnalysis,
   readRepositoryDirectory,
   readRepositoryFile,
   readRepositoryTree,
@@ -113,7 +108,6 @@ export type {
   GitForgeLocalRunnerOptions,
   CreateBranchInput,
   CreateGitApiHandlerOptions,
-  CreateGitApiSocketServerOptions,
   CreateGitForgeApiHandlerOptions,
   CreateGitForgeSocketServerOptions,
   CreateGitForgeForkInput,
@@ -159,8 +153,6 @@ export type {
   GitHttpResolvedRepository,
   GitHttpService,
   GitBranchSummary,
-  GitLinguistProgressEvent,
-  GitLinguistProgressStage,
   GitCommandBufferResult,
   GitCommandResult,
   GitCommitDetail,
@@ -243,9 +235,6 @@ export type {
   GitRemoteSummary,
   GitRemoteTransportOptions,
   GitRepositoryHandle,
-  GitRepositoryLinguist,
-  GitRepositoryLinguistLanguage,
-  GitRepositoryLinguistLines,
   GitRepositoryStatus,
   GitRepositorySummary,
   GitSearchFileResult,
@@ -278,7 +267,6 @@ export type {
   ReadArchiveOptions,
   ReadBlameOptions,
   ReadBlobOptions,
-  ReadLinguistOptions,
   ReadSummaryOptions,
   ReadWorkingTreeFileOptions,
   RebaseInput,

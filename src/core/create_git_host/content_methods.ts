@@ -5,11 +5,9 @@ import type {
   OpenArchiveOptions,
   ReadDirectoryOptions,
   ReadFileOptions,
-  ReadRepositoryAnalysisOptions,
   ReadArchiveOptions,
   ReadBlameOptions,
   ReadBlobOptions,
-  ReadLinguistOptions,
   ReadTreeOptions,
   ResolveInspectionTargetOptions,
   SearchRepositoryOptions,
@@ -21,11 +19,9 @@ import {
   readRepositoryBlob,
   readRepositoryCommit,
   readRepositoryCompare,
-  readRepositoryLinguist,
   searchRepository,
 } from "#632ac808a058";
 import {
-  readRepositoryAnalysis,
   readRepositoryDirectory,
   readRepositoryFile,
   readRepositoryTree,
@@ -44,8 +40,6 @@ GitHost,
 |"readCommit"
 |"readDirectory"
 |"readFile"
-|"readLinguist"
-|"readRepositoryAnalysis"
 |"readTree"
 |"resolveArchive"
 |"resolveArchiveLinks"
@@ -94,11 +88,6 @@ GitHost,
       return archiveService.resolveLinks(repositoryKey, input);
     },
 
-    async readLinguist(repositoryId: string, linguistOptions: ReadLinguistOptions = {}) {
-      const repository = await resolveRepository(repositoryId);
-      return await readRepositoryLinguist(repository, linguistOptions);
-    },
-
     async resolveInspectionTarget(repositoryId: string, inspectionOptions: ResolveInspectionTargetOptions = {}) {
       const repository = await resolveRepository(repositoryId);
       return await resolveRepositoryInspectionTarget(repository, inspectionOptions);
@@ -117,11 +106,6 @@ GitHost,
     async readFile(repositoryId: string, fileOptions: ReadFileOptions) {
       const repository = await resolveRepository(repositoryId);
       return await readRepositoryFile(repository, fileOptions);
-    },
-
-    async readRepositoryAnalysis(repositoryId: string, analysisOptions: ReadRepositoryAnalysisOptions = {}) {
-      const repository = await resolveRepository(repositoryId);
-      return await readRepositoryAnalysis(repository, analysisOptions);
     },
 
     async diff(repositoryId: string, diffOptions: DiffOptions) {

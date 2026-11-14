@@ -4,9 +4,7 @@ import type {
   GitInspectionProgressPhase,
   GitInspectionRef,
   GitInspectionTarget,
-  GitLinguistProgressEvent,
   GitRepositoryHandle,
-  GitRepositoryLinguist,
   MaybePromise,
 } from "#14021226ec9b";
 import { normalizeOptionalRepositoryRelativePath } from "#390741ebf5ab";
@@ -19,7 +17,6 @@ type InspectionProgressReporter = {
     phase: GitInspectionProgressPhase,
     update?: Partial<Omit<GitInspectionProgressEvent, "emitted_at"|"phase"|"repository_id"|"requested_ref">>,
   ) => Promise<void>;
-  emitLinguist: (event: GitLinguistProgressEvent) => Promise<void>;
 };
 
 const normalizeInspectionPath = normalizeOptionalRepositoryRelativePath;
@@ -42,41 +39,6 @@ function resolveEmptyBehavior(value: unknown, explicitRef: boolean): GitInspecti
 function inspectionSnapshotRef(target: GitInspectionTarget): string {
   if (target.state === "resolved") return target.resolved_ref;
   return target.resolved_ref || (target.requested_ref === "auto" ? "HEAD" : target.requested_ref);
-}
-
-function createEmptyLinguistSnapshot(ref: string): GitRepositoryLinguist {
-  return {
-    commit: "",
-    files: {
-      bytes: 0,
-      count: 0,
-      lines: {
-        content: 0,
-        total: 0,
-      },
-      results: {},
-    },
-    languages: {
-      bytes: 0,
-      count: 0,
-      lines: {
-        content: 0,
-        total: 0,
-      },
-      results: {},
-    },
-    ref,
-    unknown: {
-      bytes: 0,
-      count: 0,
-      extensions: {},
-      filenames: {},
-      lines: {
-        content: 0,
-        total: 0,
-      },
-    },
-  };
 }
 
 function countTextLines(content: string): number {
@@ -110,29 +72,10 @@ function createInspectionProgressReporter(
           message: text(update.message, phase),
           percent: Number.isFinite(Number(update.percent)) ? Math.max(0, Math.min(100, Number(update.percent) || 0)) : 0,
           phase,
-          raw_linguist: update.raw_linguist,
           repository_id: repository.id,
           requested_ref: requestedRef,
           resolved_ref: update.resolved_ref === undefined ? undefined : update.resolved_ref,
           source: update.source,
-      });
-    },
-
-    async emitLinguist(event) {
-      if (!callback) return;
-
-      await callback({
-          commit: event.commit,
-          emitted_at: new Date().toISOString(),
-          error: event.error,
-          message: text(event.message, "Running repository linguist analysis."),
-          percent: Number.isFinite(Number(event.percent)) ? Math.max(0, Math.min(100, Number(event.percent) || 0)) : 0,
-          phase: "running_linguist",
-          raw_linguist: event,
-          repository_id: repository.id,
-          requested_ref: requestedRef,
-          resolved_ref: text(event.ref) || undefined,
-          source: "linguist",
       });
     },
   };
@@ -140,7 +83,6 @@ function createInspectionProgressReporter(
 
 export {
   countTextLines,
-  createEmptyLinguistSnapshot,
   createInspectionProgressReporter,
   getParentPath,
   inspectionSnapshotRef,

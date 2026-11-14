@@ -1,23 +1,20 @@
 import { GitHostError } from "#8974ac53d713";
 import type {
   GitBlob,
-  GitLinguistProgressEvent,
   GitRepositoryHandle,
   GitTreeEntry,
 } from "#14021226ec9b";
 import { normalizeRepositoryRelativePath } from "#390741ebf5ab";
 import { text } from "#62f869522d1f";
-import { resolveTreeEntryIcon } from "./icon_theme.js";
-import { readRepositoryLinguist, readRepositoryTreeEntries } from "./linguist.js";
+import { resolveTreeEntryIcon } from "#2ebf9ed6336f";
+import { readRepositoryTreeEntries } from "./entries.js";
 import { runGit, runGitBuffer } from "#96b00569f1f4";
-import { assertRepositoryReady, decodeBlobContent } from "./helpers.js";
+import { assertRepositoryReady, decodeBlobContent } from "#61bf255baf35";
 
 async function listRepositoryTree(
   repository: GitRepositoryHandle,
   options: {
     icons?: boolean;
-    linguist?: boolean;
-    onLinguistProgress?: (event: GitLinguistProgressEvent) => Promise<void>|void;
     path?: string;
     recursive?: boolean;
     ref?: string;
@@ -30,25 +27,8 @@ async function listRepositoryTree(
       recursive: options.recursive,
       ref,
   });
-  if (options.icons !== true && options.linguist !== true) return entries;
-
-  const linguist = options.linguist === true
-  ? await readRepositoryLinguist(repository, {
-      onProgress: options.onLinguistProgress,
-      ref,
-  })
-  : null;
-
-  return entries.map((entry) => ({
-        ...entry,
-        ...(options.icons === true ? { icon: resolveTreeEntryIcon(entry) } : {}),
-        ...(options.linguist === true
-          ? { language: linguist && Object.prototype.hasOwnProperty.call(
-              linguist.files.results,
-              entry.path
-            ) ? linguist.files.results[entry.path] : null }
-          : {}),
-  }));
+  if (options.icons !== true) return entries;
+  return entries.map((entry) => ({ ...entry, icon: resolveTreeEntryIcon(entry) }));
 }
 
 async function readRepositoryBlob(
@@ -108,4 +88,4 @@ async function readRepositoryBlob(
   };
 }
 
-export { listRepositoryTree, readRepositoryBlob, readRepositoryLinguist, readRepositoryTreeEntries };
+export { listRepositoryTree, readRepositoryBlob, readRepositoryTreeEntries };

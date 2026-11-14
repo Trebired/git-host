@@ -9,7 +9,6 @@ import {
   GitInspectionEmptyBehavior,
   GitInspectionProgressEvent,
   GitInspectionRef,
-  GitLinguistProgressEvent,
   GitRepositoryHandle,
 } from "#666a84ce027e";
 import type {
@@ -146,8 +145,6 @@ type CherryPickInput = {
 
 type ListTreeOptions = {
   icons?: boolean;
-  linguist?: boolean;
-  onLinguistProgress?: (event: GitLinguistProgressEvent) => MaybePromise<void>;
   path?: string;
   recursive?: boolean;
   ref?: string;
@@ -162,11 +159,7 @@ type GitInspectionRefOptions = {
 type ResolveInspectionTargetOptions = GitInspectionRefOptions;
 
 type ReadTreeOptions = GitInspectionRefOptions& {
-  ascii?: boolean;
   icons?: boolean;
-  linguist?: boolean;
-  nested?: boolean;
-  onLinguistProgress?: (event: GitLinguistProgressEvent) => MaybePromise<void>;
   onProgress?: (event: GitInspectionProgressEvent) => MaybePromise<void>;
   path?: string;
   recursive?: boolean;
@@ -175,32 +168,14 @@ type ReadTreeOptions = GitInspectionRefOptions& {
 type ReadDirectoryOptions = GitInspectionRefOptions& {
   icons?: boolean;
   includeLineCounts?: boolean;
-  linguist?: boolean;
-  onLinguistProgress?: (event: GitLinguistProgressEvent) => MaybePromise<void>;
   onProgress?: (event: GitInspectionProgressEvent) => MaybePromise<void>;
   path?: string;
 };
 
 type ReadFileOptions = GitInspectionRefOptions& {
   includeIcon?: boolean;
-  includeLanguage?: boolean;
   onProgress?: (event: GitInspectionProgressEvent) => MaybePromise<void>;
   path?: string;
-};
-
-type ReadRepositoryAnalysisOptions = GitInspectionRefOptions& {
-  ascii?: boolean;
-  icons?: boolean;
-  nested?: boolean;
-  onLinguistProgress?: (event: GitLinguistProgressEvent) => MaybePromise<void>;
-  onProgress?: (event: GitInspectionProgressEvent) => MaybePromise<void>;
-  path?: string;
-  recursive?: boolean;
-};
-
-type ReadLinguistOptions = {
-  onProgress?: (event: GitLinguistProgressEvent) => MaybePromise<void>;
-  ref?: string;
 };
 
 type ReadBlameOptions = {
@@ -286,8 +261,6 @@ export type {
   ReadBlobOptions,
   ReadDirectoryOptions,
   ReadFileOptions,
-  ReadLinguistOptions,
-  ReadRepositoryAnalysisOptions,
   ReadSummaryOptions,
   ReadTreeOptions,
   ReadWorkingTreeFileOptions,

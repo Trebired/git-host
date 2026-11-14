@@ -64,10 +64,6 @@ async function runGitApiAction(
     return await options.gitHost.listTree(repositoryId, buildTreeOptions(searchParams));
     case "archive":
     return await options.gitHost.readArchive(repositoryId, buildArchiveOptions(searchParams));
-    case "linguist":
-    return await options.gitHost.readLinguist(repositoryId, {
-        ref: text(searchParams.get("ref")),
-    });
     default:
     throw new GitHostError("git_command_failed", "Unsupported Git API action.");
   }
@@ -76,7 +72,6 @@ async function runGitApiAction(
 function buildTreeOptions(searchParams: URLSearchParams) {
   return {
     icons: isTruthy(searchParams.get("icons")),
-    linguist: isTruthy(searchParams.get("linguist")),
     path: text(searchParams.get("path")),
     recursive: isTruthy(searchParams.get("recursive")),
     ref: text(searchParams.get("ref")),

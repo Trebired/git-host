@@ -12,8 +12,6 @@ import type {
   GitFileContent,
   GitFileSnapshot,
   GitInspectionTarget,
-  GitRepositoryAnalysis,
-  GitRepositoryLinguist,
   GitRepositorySummary,
   GitSearchResult,
   GitSourceArchiveLinks,
@@ -48,8 +46,6 @@ import type {
   ReadBlobOptions,
   ReadDirectoryOptions,
   ReadFileOptions,
-  ReadLinguistOptions,
-  ReadRepositoryAnalysisOptions,
   ReadSummaryOptions,
   ReadTreeOptions,
   ReadWorkingTreeFileOptions,
@@ -91,8 +87,6 @@ type GitHost = {
   readCommit(repositoryId: string, commitRef: string): Promise<GitCommitDetail>;
   readDirectory(repositoryId: string, options?: ReadDirectoryOptions): Promise<GitDirectorySnapshot>;
   readFile(repositoryId: string, options: ReadFileOptions): Promise<GitFileSnapshot>;
-  readRepositoryAnalysis(repositoryId: string, options?: ReadRepositoryAnalysisOptions): Promise<GitRepositoryAnalysis>;
-  readLinguist(repositoryId: string, options?: ReadLinguistOptions): Promise<GitRepositoryLinguist>;
   readTag(repositoryId: string, tagName: string): Promise<GitTagDetail>;
   readTree(repositoryId: string, options?: ReadTreeOptions): Promise<GitTreeSnapshot>;
   resolveArchive(repositoryId: string, options?: ResolveArchiveOptions): Promise<GitArchiveMetadata>;

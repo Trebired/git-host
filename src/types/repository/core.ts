@@ -170,20 +170,6 @@ type GitSearchResult = {
   truncated: boolean;
 };
 
-type GitRepositoryLinguistLines = {
-  content: number;
-  total: number;
-};
-
-type GitRepositoryLinguistLanguage = {
-  bytes: number;
-  color?: string;
-  count: number;
-  lines: GitRepositoryLinguistLines;
-  parent?: string;
-  type: string;
-};
-
 type GitTreeEntryIcon = {
   name: string;
   svg: string;
@@ -260,30 +246,6 @@ type GitRepositorySummary = {
   status: GitRepositoryStatus;
 };
 
-type GitRepositoryLinguist = {
-  commit: string;
-  files: {
-    bytes: number;
-    count: number;
-    lines: GitRepositoryLinguistLines;
-    results: Record<string, string|null>;
-  };
-  languages: {
-    bytes: number;
-    count: number;
-    lines: GitRepositoryLinguistLines;
-    results: Record<string, GitRepositoryLinguistLanguage>;
-  };
-  ref: string;
-  unknown: {
-    bytes: number;
-    count: number;
-    extensions: Record<string, number>;
-    filenames: Record<string, number>;
-    lines: GitRepositoryLinguistLines;
-  };
-};
-
 export type {
   GitBlame,
   GitBlameLine,
@@ -302,9 +264,6 @@ export type {
   GitOperationState,
   GitRemoteSummary,
   GitRepositoryHandle,
-  GitRepositoryLinguist,
-  GitRepositoryLinguistLanguage,
-  GitRepositoryLinguistLines,
   GitRepositoryStatus,
   GitRepositorySummary,
   GitSearchFileResult,
