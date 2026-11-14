@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.0
+
+- Removed language detection and tree formatting, which moved to `@trebired/code-insights`: `readLinguist`, `readRepositoryLinguist`, `readRepositoryAnalysis`, `nestTreeEntries`, `formatTreeAscii`, the `linguist`, `onLinguistProgress`, `ascii` and `nested` tree options, `includeLanguage` on `readFile`, the `linguist` JSON API action, and `createGitApiSocketServer`, which served only language scans.
+- Removed the `linguist-js` dependency. Language scans no longer run inside the application process.
+
 ## 3.3.3
 
 - Raised the dependency ranges to the current releases: `@trebired/logger-adapter` to `^0.8.2`, `@trebired/result` to `^1.4.1`, `@trebired/utils` to `^0.9.7`.
