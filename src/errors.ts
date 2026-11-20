@@ -3,6 +3,7 @@ type GitHostErrorCode =
 |"archive_format_not_supported"
 |"archive_generation_failed"
 |"archive_ref_not_found"
+|"commit_not_found"
 |"git_command_failed"
 |"invalid_branch_name"
 |"path_not_blob"

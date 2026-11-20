@@ -35,7 +35,7 @@ async function readRepositoryCommit(repository: GitRepositoryHandle, commitRefIn
 
   const revRes = await runGit(["rev-parse", "--verify", `${commitRef}^{commit}`], { cwd: repository.path });
   if (!revRes.ok) {
-    throw new GitHostError("git_command_failed", text(revRes.stderr, "Commit does not exist."), {
+    throw new GitHostError("commit_not_found", `Commit "${commitRef}" does not exist in repository "${repository.id}".`, {
         commitRef,
         repositoryId: repository.id,
     });

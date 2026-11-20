@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1
+
+- `readCommit` throws `commit_not_found` for a ref that names no commit, and the JSON API answers it with 404. It threw `git_command_failed` with git's raw `fatal: Needed a single revision`, so callers could not tell a missing commit from a broken repository.
+
 ## 4.0.0
 
 - Removed language detection and tree formatting, which moved to `@trebired/code-insights`: `readLinguist`, `readRepositoryLinguist`, `readRepositoryAnalysis`, `nestTreeEntries`, `formatTreeAscii`, the `linguist`, `onLinguistProgress`, `ascii` and `nested` tree options, `includeLanguage` on `readFile`, the `linguist` JSON API action, and `createGitApiSocketServer`, which served only language scans.

@@ -8,7 +8,7 @@
     }
   },
   "name": "@trebired/git-host",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Embeddable Git host and forge for Bun apps with real Git CLI execution, smart HTTP and SSH transports, repository automation, and backend APIs.",
   "type": "module",
   "private": false,

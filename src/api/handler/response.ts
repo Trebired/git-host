@@ -45,6 +45,7 @@ function statusForError(error: unknown): number {
       case "archive_generation_failed":
       return 500;
       case "archive_ref_not_found":
+      case "commit_not_found":
       case "release_tag_not_found":
       case "repository_not_found":
       case "forge_resource_not_found":
