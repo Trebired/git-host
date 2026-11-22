@@ -90,14 +90,6 @@ function buildActivitySummary(kind: GitForgeActivityKind, repositoryId: string, 
     return `Created fork ${text(metadata.fork_repository_id)} from ${repositoryId}.`;
     case "fork.sync":
     return `Synced fork ${text(metadata.fork_repository_id)} with ${repositoryId}.`;
-    case "star":
-    return `Starred ${repositoryId}.`;
-    case "unstar":
-    return `Unstarred ${repositoryId}.`;
-    case "watch":
-    return `Started watching ${repositoryId}.`;
-    case "unwatch":
-    return `Stopped watching ${repositoryId}.`;
     default:
     return `Updated ${repositoryId}.`;
   }

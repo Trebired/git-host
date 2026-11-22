@@ -34,10 +34,6 @@ function routeOperation(route: GitForgeApiRoute, method: string): GitForgeOperat
     case "action_run_steps":
     case "asset":
     return "read";
-    case "stars":
-    return method === "DELETE" ? "delete" : "create";
-    case "watch":
-    return "subscribe";
     case "releases":
     return method === "POST" ? "create" : "read";
     case "release":
@@ -69,9 +65,6 @@ function allowedMethodsForRoute(route: GitForgeApiRoute): string[] {
     return ["GET", "HEAD"];
     case "action_run_cancel":
     return ["POST"];
-    case "stars":
-    case "watch":
-    return ["DELETE", "POST"];
     case "releases":
     case "forks":
     return ["GET", "HEAD", "POST"];

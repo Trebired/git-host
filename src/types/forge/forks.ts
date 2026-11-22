@@ -2,23 +2,6 @@ import type { MaybePromise } from "#5a0e75b6bdb8";
 
 import type { GitForgeActor } from "./activity.js";
 
-type GitForgeSocialState = {
-  repository_id: string;
-  star_count: number;
-  viewer_has_starred: boolean;
-  viewer_is_watching: boolean;
-  watcher_count: number;
-};
-
-type GitForgeSocialStorage = {
-  listStars ? (repositoryId: string) : MaybePromise<string[]>;
-  listWatchers ? (repositoryId: string) : MaybePromise<string[]>;
-  setStar(repositoryId: string, actorId: string, starred: boolean): MaybePromise<void>;
-  setWatching(repositoryId: string, actorId: string, watching: boolean): MaybePromise<void>;
-  viewerHasStarred(repositoryId: string, actorId: string): MaybePromise<boolean>;
-  viewerIsWatching(repositoryId: string, actorId: string): MaybePromise<boolean>;
-};
-
 type GitForgeForkSyncStrategy = "ff-only" | "merge";
 
 type GitForgeForkStatus = {
@@ -65,7 +48,5 @@ export type {
   GitForgeForkStorage,
   GitForgeForkStorageRecord,
   GitForgeForkSyncStrategy,
-  GitForgeSocialState,
-  GitForgeSocialStorage,
   SyncGitForgeForkInput,
 };

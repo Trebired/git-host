@@ -13,7 +13,6 @@ import {
   createInMemoryGitForgeState,
   relationSet,
   releaseMap,
-  stringSet,
 } from "./state.js";
 
 function createReleaseStorage(state: ReturnType<typeof createInMemoryGitForgeState>) {
@@ -41,33 +40,6 @@ function createReleaseStorage(state: ReturnType<typeof createInMemoryGitForgeSta
       const next = { ...current, ...input };
       releaseMap(state, repositoryId).set(text(releaseId), next as any);
       return next;
-    },
-  };
-}
-
-function createSocialStorage(state: ReturnType<typeof createInMemoryGitForgeState>) {
-  return {
-    async listStars(repositoryId: string) {
-      return Array.from(stringSet(state.stars, repositoryId));
-    },
-    async listWatchers(repositoryId: string) {
-      return Array.from(stringSet(state.watchers, repositoryId));
-    },
-    async setStar(repositoryId: string, actorId: string, starred: boolean) {
-      const set = stringSet(state.stars, repositoryId);
-      if (starred) set.add(text(actorId));
-      else set.delete(text(actorId));
-    },
-    async setWatching(repositoryId: string, actorId: string, watching: boolean) {
-      const set = stringSet(state.watchers, repositoryId);
-      if (watching) set.add(text(actorId));
-      else set.delete(text(actorId));
-    },
-    async viewerHasStarred(repositoryId: string, actorId: string) {
-      return stringSet(state.stars, repositoryId).has(text(actorId));
-    },
-    async viewerIsWatching(repositoryId: string, actorId: string) {
-      return stringSet(state.watchers, repositoryId).has(text(actorId));
     },
   };
 }
@@ -123,7 +95,6 @@ function createInMemoryGitForgeStorageAdapter(): GitForgeStorageAdapter {
     activity: createActivityStorage(state),
     forks: createForkStorage(state),
     releases: createReleaseStorage(state),
-    social: createSocialStorage(state),
   };
 }
 

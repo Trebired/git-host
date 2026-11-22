@@ -28,14 +28,11 @@ type GitApiResource =
 |"release"
 |"releases"
 |"search"
-|"social"
-|"stars"
 |"summary"
 |"tag"
 |"tarball"
 |"tags"
 |"tree"
-|"watch"
 |"zipball";
 
 type GitApiAuthorizationResult = boolean | {

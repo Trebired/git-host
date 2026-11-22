@@ -232,6 +232,9 @@
       "#c786ov8v2bxc": [
         "../../../src/core/inspection/snapshots.ts"
       ],
+      "#cltwgsbk22k9": [
+        "../../../src/types/forge/forks.ts"
+      ],
       "#csltr4n8471b": [
         "../../../src/core/create_git_host/branch/methods.ts"
       ],
@@ -291,9 +294,6 @@
       ],
       "#fu1mu2qj8099": [
         "../../../examples/dummy.ts"
-      ],
-      "#fznhyzk6jqlm": [
-        "../../../src/types/forge/social_forks.ts"
       ],
       "#g3n8cscehpt3": [
         "../../../src/types/forge/releases.ts"
@@ -393,9 +393,6 @@
       ],
       "#opwf3qzz44jq": [
         "../../../scripts/build/runner.mjs"
-      ],
-      "#ou37dzhvdfbw": [
-        "../../../src/core/create/git/forge/social_methods.ts"
       ],
       "#p2jpecxpp3dh": [
         "../../../src/api/forge/actions/run.ts"

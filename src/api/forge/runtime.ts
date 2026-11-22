@@ -203,7 +203,7 @@ async function runForgeOrRepositoryAction(
   body: Record<string, unknown>,
   searchParams: URLSearchParams,
 ) {
-  if (route.resource === "repository" && route.action !== "overview" && route.action !== "social" && route.action !== "activity") {
+  if (route.resource === "repository" && route.action !== "overview" && route.action !== "activity") {
     return await runGitApiAction({ gitHost: options.gitHost } as any, route as any, repositoryId, searchParams);
   }
   return await runForgeAction(options, route, repositoryId, actor, body, searchParams);

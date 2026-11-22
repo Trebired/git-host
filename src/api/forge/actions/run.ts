@@ -144,17 +144,7 @@ async function runForgeAction(
       { actor: actor as GitForgeActor } satisfies CancelGitForgeWorkflowRunInput
     );
     case "overview":
-    return await options.forge.readOverview(repositoryId, { actorId: actor?.id });
-    case "social":
-    return await options.forge.readSocialState(repositoryId, { actorId: actor?.id });
-    case "stars":
-    return body._method === "DELETE"
-    ? await options.forge.unstarRepository(repositoryId, { actor: actor as GitForgeActor })
-    : await options.forge.starRepository(repositoryId, { actor: actor as GitForgeActor });
-    case "watch":
-    return body._method === "DELETE"
-    ? await options.forge.unwatchRepository(repositoryId, { actor: actor as GitForgeActor })
-    : await options.forge.watchRepository(repositoryId, { actor: actor as GitForgeActor });
+    return await options.forge.readOverview(repositoryId);
     case "releases":
     return await runReleaseCollectionAction(options, route, repositoryId, actor, body);
     case "release":

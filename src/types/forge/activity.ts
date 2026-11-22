@@ -16,10 +16,6 @@ type GitForgeActivityKind =
 |"release.create"
 |"release.delete"
 |"release.update"
-|"star"
-|"unstar"
-|"watch"
-|"unwatch"
 |(string& {});
 
 type GitForgeActivitySource =

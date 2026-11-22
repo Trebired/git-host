@@ -13,12 +13,11 @@ import {
   GitForgeReleaseAsset,
   GitForgeReleaseAssetLink,
   GitForgeRepositoryOverview,
-  GitForgeSocialState,
 } from "#14021226ec9b";
 import { text } from "#62f869522d1f";
 import { createGitForgeActivityRecorder } from "#yotdvtav6ika";
 import { createGitForgeActionsRuntime } from "#1hvsns0vce55";
-import { countDistinct, nowIso } from "./shared.js";
+import { nowIso } from "./shared.js";
 
 type GitForgeRuntimeContext = {
   actions: ReturnType<typeof createGitForgeActionsRuntime>|null;
@@ -26,10 +25,7 @@ type GitForgeRuntimeContext = {
   logger: ReturnType<typeof resolveLogger>;
   logGroup: string;
   options: CreateGitForgeOptions;
-  readOverview(
-    repositoryId: string,
-    actorId?: string,
-  ): Promise<GitForgeRepositoryOverview>;
+  readOverview(repositoryId: string): Promise<GitForgeRepositoryOverview>;
   readRequiredFork(
     forkRepositoryId: string,
   ): Promise<
@@ -43,10 +39,6 @@ type GitForgeRuntimeContext = {
     release: GitForgeRelease,
     assetId: string,
   ): GitForgeReleaseAsset;
-  readSocialState(
-    repositoryId: string,
-    actorId?: string,
-  ): Promise<GitForgeSocialState>;
   recordActivity(
     repositoryId: string,
     actor: GitForgeActor,
@@ -104,51 +96,16 @@ function createRecordActivity(
   });
 }
 
-function createReadSocialState(options: CreateGitForgeOptions) {
-  return async(
-    repositoryId: string,
-    actorId?: string,
-  ): Promise<GitForgeSocialState> => {
-    const [stars, watchers, viewerHasStarred, viewerIsWatching] =
-    await Promise.all([
-        options.storage.social.listStars
-        ? options.storage.social.listStars(repositoryId)
-        : Promise.resolve([]),
-        options.storage.social.listWatchers
-        ? options.storage.social.listWatchers(repositoryId)
-        : Promise.resolve([]),
-        actorId
-        ? options.storage.social.viewerHasStarred(repositoryId, actorId)
-        : Promise.resolve(false),
-        actorId
-        ? options.storage.social.viewerIsWatching(repositoryId, actorId)
-        : Promise.resolve(false),
-    ]);
-    return {
-      repository_id: repositoryId,
-      star_count: await countDistinct(stars),
-      viewer_has_starred: viewerHasStarred,
-      viewer_is_watching: viewerIsWatching,
-      watcher_count: await countDistinct(watchers),
-    };
-  };
-}
-
 function createReadOverview(
   options: CreateGitForgeOptions,
   activityRecorder: ReturnType<typeof createGitForgeActivityRecorder>,
-  readSocialState: GitForgeRuntimeContext["readSocialState"],
 ) {
-  return async(
-    repositoryId: string,
-    actorId?: string,
-  ): Promise<GitForgeRepositoryOverview> => {
-    const [repository, releases, forks, activity, social] = await Promise.all([
+  return async(repositoryId: string): Promise<GitForgeRepositoryOverview> => {
+    const [repository, releases, forks, activity] = await Promise.all([
         options.gitHost.readSummary(repositoryId),
         options.storage.releases.listReleases(repositoryId),
         options.storage.forks.listForks(repositoryId),
         activityRecorder.listActivity(repositoryId),
-        readSocialState(repositoryId, actorId),
     ]);
     const sortedReleases = Array.from(releases).sort((left, right) =>
       text(right.published_at || right.created_at).localeCompare(
@@ -161,7 +118,6 @@ function createReadOverview(
       latest_release: sortedReleases[0] || null,
       release_count: sortedReleases.length,
       repository,
-      social,
     };
   };
 }
@@ -278,22 +234,16 @@ function createGitForgeContext(
       source: GIT_HOST_PACKAGE_NAME,
   });
   const recordActivity = createRecordActivity(activityRecorder);
-  const readSocialState = createReadSocialState(options);
   return {
     actions,
     activityRecorder,
     logger,
     logGroup,
     options,
-    readOverview: createReadOverview(
-      options,
-      activityRecorder,
-      readSocialState,
-    ),
+    readOverview: createReadOverview(options, activityRecorder),
     readRequiredFork: createReadRequiredFork(options),
     readRequiredRelease: createReadRequiredRelease(options),
     readRequiredReleaseAsset,
-    readSocialState,
     recordActivity,
     resolveReleaseAssetLinkInternal:
     createResolveReleaseAssetLinkInternal(options),

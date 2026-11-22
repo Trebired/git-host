@@ -27,10 +27,6 @@ function repositoryHandleFromSummary(summary: GitForgeRepositoryOverview["reposi
   };
 }
 
-async function countDistinct(values: string[] | undefined | null): Promise<number> {
-  return new Set((values || []).map((value) => text(value)).filter(Boolean)).size;
-}
-
 async function ensureUpstreamRemote(repository: GitRepositoryHandle, upstreamPath: string): Promise<void> {
   const listRes = await runGit(["remote"], { cwd: repository.path });
   if (!listRes.ok) {
@@ -90,4 +86,4 @@ async function readForkStatus(
   };
 }
 
-export { assertActor, countDistinct, ensureUpstreamRemote, nowIso, readForkStatus, repositoryHandleFromSummary };
+export { assertActor, ensureUpstreamRemote, nowIso, readForkStatus, repositoryHandleFromSummary };

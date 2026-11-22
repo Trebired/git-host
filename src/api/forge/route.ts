@@ -4,9 +4,9 @@ import { decodeRouteSegment, parseRepositoryRoute } from "#glky615nezhr";
 
 type GitForgeApiRoute =
 | {
-  action: "activity" | "overview" | "social";
+  action: "activity" | "overview";
   repositoryKey: string;
-  resource: "activity" | "repository" | "social";
+  resource: "activity" | "repository";
 }
 | {
   action: "action";
@@ -89,11 +89,6 @@ type GitForgeApiRoute =
   repositoryKey: string;
   resource: "release";
 }
-| {
-  action: "stars" | "watch";
-  repositoryKey: string;
-  resource: "social";
-}
 |(ReturnType<typeof parseGitApiRoute>& {
     resource: "repository";
 });
@@ -125,13 +120,11 @@ function parseGitForgeApiRoute(
   return segments.length === 3
   ? buildCollectionRoute(action, repositoryKey, segments.length)
   : buildForkRoute(repositoryKey, segments);
-  if (isCollectionAction(action))
-  return buildCollectionRoute(action, repositoryKey, segments.length);
   return null;
 }
 
 function isOverviewAction(action: string) {
-  return action === "overview" || action === "social" || action === "activity";
+  return action === "overview" || action === "activity";
 }
 
 function buildOverviewRoute(
@@ -141,19 +134,10 @@ function buildOverviewRoute(
 ): GitForgeApiRoute | null {
   if (length !== 3) return null;
   return {
-    action: action as "activity" | "overview" | "social",
+    action: action as "activity" | "overview",
     repositoryKey,
-    resource:
-    action === "activity"
-    ? "activity"
-    : action === "social"
-    ? "social"
-    : "repository",
+    resource: action === "activity" ? "activity" : "repository",
   };
-}
-
-function isCollectionAction(action: string) {
-  return action === "stars" || action === "watch";
 }
 
 function buildCollectionRoute(
@@ -164,13 +148,7 @@ function buildCollectionRoute(
   if (length !== 3) return null;
   if (action === "forks")
   return { action: "forks", repositoryKey, resource: "fork" };
-  if (action === "releases")
   return { action: "releases", repositoryKey, resource: "release" };
-  return {
-    action: action as "stars" | "watch",
-    repositoryKey,
-    resource: "social",
-  };
 }
 
 function buildReleaseRoute(

@@ -8,7 +8,6 @@ import type {
   CancelGitForgeWorkflowRunInput,
 } from "#14021226ec9b";
 import { noop } from "#38ephfxhlt3m";
-import { text } from "#62f869522d1f";
 import { assertActor } from "./shared.js";
 import type { GitForgeRuntimeContext } from "./context.js";
 
@@ -31,18 +30,14 @@ GitForge,
 |"listWorkflowRuns"
 |"listWorkflows"
 |"readOverview"
-|"readSocialState"
 |"readWorkflow"
 |"readWorkflowRun"
 |"runWorkflow"
 |"subscribeWorkflowRun"
 > {
   return {
-    async readOverview(repositoryId, input = {}) {
-      return await context.readOverview(repositoryId, text(input.actorId));
-    },
-    async readSocialState(repositoryId, input = {}) {
-      return await context.readSocialState(repositoryId, text(input.actorId));
+    async readOverview(repositoryId) {
+      return await context.readOverview(repositoryId);
     },
     async listWorkflows(
       repositoryId: string,

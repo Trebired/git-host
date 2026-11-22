@@ -7,7 +7,7 @@ Embeddable Git host and forge for Bun apps with real Git CLI execution, smart HT
 It is:
 
 - a reusable Git host/runtime layer for your app
-- a forge layer with releases, forks, social state, activity, and Actions
+- a forge layer with releases, forks, activity, and Actions
 - built on the real `git` binary
 
 It is not:
@@ -506,10 +506,6 @@ Examples of normalized kinds:
 - `release.delete`
 - `repository.fork.create`
 - `repository.fork.sync`
-- `repository.star`
-- `repository.unstar`
-- `repository.watch`
-- `repository.unwatch`
 
 Push-triggered Actions can be created from:
 
@@ -558,7 +554,7 @@ server.listen(2222);
 
 ### Forge Layer
 
-Use `createGitForge()` when you want repository releases, forks, activity, social state, and Actions on top of the Git host:
+Use `createGitForge()` when you want repository releases, forks, activity, and Actions on top of the Git host:
 
 ```ts
 import {

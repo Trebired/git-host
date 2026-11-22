@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.0
+
+- Removed stars and watching. The forge no longer has `starRepository`, `unstarRepository`, `watchRepository`, `unwatchRepository` or `readSocialState`, the storage adapter no longer takes `social`, and the JSON API no longer answers `/social`, `/stars` or `/watch`. `GitForgeSocialState`, `GitForgeSocialStorage` and `ReadGitForgeRepositoryInput` are gone, `readOverview` takes only the repository id and its result has no `social` field, and the `star`, `unstar`, `watch` and `unwatch` activity kinds are gone.
+
 ## 4.0.1
 
 - `readCommit` throws `commit_not_found` for a ref that names no commit, and the JSON API answers it with 404. It threw `git_command_failed` with git's raw `fatal: Needed a single revision`, so callers could not tell a missing commit from a broken repository.

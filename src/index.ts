@@ -185,8 +185,6 @@ export type {
   GitForgeReleaseStorage,
   GitForgeRepositoryOverview,
   GitForgeResource,
-  GitForgeSocialState,
-  GitForgeSocialStorage,
   GitForgeStorageAdapter,
   GitForgeWorkflow,
   GitForgeWorkflowConcurrency,

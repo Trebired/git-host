@@ -20,8 +20,6 @@ type InMemoryGitForgeState = {
   runJobs: Map<string, Map<string, GitForgeWorkflowRunJob>>;
   runs: Map<string, Map<string, GitForgeWorkflowRun>>;
   runSteps: Map<string, Map<string, GitForgeWorkflowRunStep>>;
-  stars: Map<string, Set<string>>;
-  watchers: Map<string, Set<string>>;
 };
 
 function getMapEntry<K, V>(store: Map<K, V>, key: K, factory: () => V): V {
@@ -43,8 +41,6 @@ function createInMemoryGitForgeState(): InMemoryGitForgeState {
     runJobs: new Map(),
     runs: new Map(),
     runSteps: new Map(),
-    stars: new Map(),
-    watchers: new Map(),
   };
 }
 
@@ -54,10 +50,6 @@ function releaseMap(state: InMemoryGitForgeState, repositoryId: string) {
 
 function relationSet(state: InMemoryGitForgeState, repositoryId: string) {
   return getMapEntry(state.forksByUpstream, text(repositoryId), () => new Set<string>());
-}
-
-function stringSet(store: Map<string, Set<string>>, repositoryId: string) {
-  return getMapEntry(store, text(repositoryId), () => new Set<string>());
 }
 
 function runMap(state: InMemoryGitForgeState, repositoryId: string) {
@@ -95,5 +87,4 @@ export {
   runJobMap,
   runMap,
   runStepMap,
-  stringSet,
 };

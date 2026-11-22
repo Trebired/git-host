@@ -3,7 +3,6 @@ import type { GitRepositorySummary } from "#666a84ce027e";
 
 import type { GitForgeActor } from "#rifbqbjmjgxy";
 import type { GitForgeRelease } from "#g3n8cscehpt3";
-import type { GitForgeSocialState } from "#fznhyzk6jqlm";
 import type { GitForgeWorkflow, GitForgeWorkflowTriggerKind } from "./definition.js";
 
 type GitForgeWorkflowRunner = {
@@ -228,7 +227,6 @@ type GitForgeRepositoryOverview = {
   latest_release: GitForgeRelease | null;
   release_count: number;
   repository: GitRepositorySummary;
-  social: GitForgeSocialState;
 };
 
 type GitForgeActionsExecutionContextResolver = (input: {

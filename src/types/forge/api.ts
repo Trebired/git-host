@@ -25,10 +25,8 @@ import type {
   CreateGitForgeForkInput,
   GitForgeFork,
   GitForgeForkStorage,
-  GitForgeSocialState,
-  GitForgeSocialStorage,
   SyncGitForgeForkInput,
-} from "./social_forks.js";
+} from "./forks.js";
 import type {
   CancelGitForgeWorkflowRunInput,
   CreateGitForgeActionsOptions,
@@ -55,7 +53,6 @@ type GitForgeStorageAdapter = {
   actions?: GitForgeActionsStorage;
   forks: GitForgeForkStorage;
   releases: GitForgeReleaseStorage;
-  social: GitForgeSocialStorage;
 };
 
 type CreateGitForgeOptions = {
@@ -73,10 +70,6 @@ type CreateGitForgeOptions = {
   verbose?: boolean;
 };
 
-type ReadGitForgeRepositoryInput = {
-  actorId?: string;
-};
-
 type GitForge = {
   cancelWorkflowRun(repositoryId: string, runId: string, input: CancelGitForgeWorkflowRunInput): Promise<GitForgeWorkflowRun>;
   createFork(repositoryId: string, input: CreateGitForgeForkInput): Promise<GitForgeFork>;
@@ -91,12 +84,11 @@ type GitForge = {
   listWorkflowRunSteps(repositoryId: string, runId: string, filters?: GitForgeWorkflowRunStepFilters): Promise<GitForgeWorkflowRunStep[]>;
   listWorkflowRuns(repositoryId: string, filters?: GitForgeWorkflowRunFilters): Promise<GitForgeWorkflowRun[]>;
   listWorkflows(repositoryId: string, filters?: GitForgeWorkflowFilters): Promise<GitForgeWorkflow[]>;
-  readOverview(repositoryId: string, input?: ReadGitForgeRepositoryInput): Promise<GitForgeRepositoryOverview>;
+  readOverview(repositoryId: string): Promise<GitForgeRepositoryOverview>;
   openReleaseAsset(repositoryId: string, releaseId: string, assetId: string, input?: {
       repositoryKey?: string;
   }): Promise<GitForgeReleaseAssetDownload>;
   readRelease(repositoryId: string, releaseId: string): Promise<GitForgeRelease>;
-  readSocialState(repositoryId: string, input?: ReadGitForgeRepositoryInput): Promise<GitForgeSocialState>;
   readWorkflow(repositoryId: string, workflowId: string): Promise<GitForgeWorkflow>;
   readWorkflowRun(repositoryId: string, runId: string): Promise<GitForgeWorkflowRun>;
   resolveReleaseAssetLink(repositoryId: string, releaseId: string, assetId: string, input?: {
@@ -109,11 +101,7 @@ type GitForge = {
     listener: (event: GitForgeWorkflowRunEvent) => MaybePromise<void>
   ): GitForgeWorkflowRunSocketSubscription;
   syncFork(forkRepositoryId: string, input: SyncGitForgeForkInput): Promise<GitForgeFork>;
-  unstarRepository(repositoryId: string, input: { actor: GitForgeActor }): Promise<GitForgeSocialState>;
-  unwatchRepository(repositoryId: string, input: { actor: GitForgeActor }): Promise<GitForgeSocialState>;
   updateRelease(repositoryId: string, releaseId: string, input: UpdateGitForgeReleaseInput): Promise<GitForgeRelease>;
-  watchRepository(repositoryId: string, input: { actor: GitForgeActor }): Promise<GitForgeSocialState>;
-  starRepository(repositoryId: string, input: { actor: GitForgeActor }): Promise<GitForgeSocialState>;
 };
 
 type GitForgeApiAuthorizationResult = boolean | {
@@ -131,8 +119,7 @@ type GitForgeResource =
 |"asset"
 |"fork"
 |"release"
-|"repository"
-|"social";
+|"repository";
 
 type GitForgeOperation =
 |"cancel"
@@ -189,5 +176,4 @@ export type {
   GitForgeOperation,
   GitForgeResource,
   GitForgeStorageAdapter,
-  ReadGitForgeRepositoryInput,
 };
