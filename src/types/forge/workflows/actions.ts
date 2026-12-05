@@ -101,6 +101,7 @@ type CreateGitForgeActionsOptions = {
   resolveWorkflowRoot?: (repositoryId: string) => MaybePromise<string|null|undefined>;
   releaseAssetsRoot?: string;
   shell?: string;
+  workflowDirectory?: string;
   workflowRoot?: string;
   workspaceRoot?: string;
 };

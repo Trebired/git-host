@@ -273,7 +273,22 @@ That makes the workflow layout:
       build.yml
 ```
 
-You can also resolve the workflow root per repository:
+To use a folder with another name, set `workflowDirectory` to the exact repository-relative folder. It replaces `<workflowRoot>/workflows`:
+
+```ts
+actions: {
+  workflowDirectory: ".ci/actions",
+}
+```
+
+```text
+<repository-worktree>/
+  .ci/
+    actions/
+      build.yml
+```
+
+You can also resolve the workflow root per repository. A per-repository root wins over `workflowDirectory`:
 
 ```ts
 actions: {

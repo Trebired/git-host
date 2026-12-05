@@ -20,15 +20,15 @@ type ListRepositoryWorkflowsOptions = {
   ref?: string;
   repositoryId: string;
   repositoryPath: string;
-  workflowRoot: string;
+  workflowDirectory: string;
 };
 
 type ReadRepositoryWorkflowOptions = {
   ref?: string;
   repositoryId: string;
   repositoryPath: string;
+  workflowDirectory: string;
   workflowId: string;
-  workflowRoot: string;
 };
 
 const WORKFLOW_FILE_PATTERN = /\.ya?ml$/i;
@@ -58,30 +58,27 @@ function sortWorkflows(entries: GitForgeWorkflow[]) {
   ));
 }
 
-function resolveWorkflowRoot(defaultRoot: string | undefined, overrideRoot: string | undefined): string {
-  return normalizeRepositoryRelativePath(text(overrideRoot, defaultRoot) || ".git-host");
-}
-
-async function resolveRepositoryWorkflowRoot(
-  actions: CreateGitForgeActionsOptions | undefined,
-  repositoryId: string,
-): Promise<string> {
-  const override = actions?.resolveWorkflowRoot
-  ? await actions.resolveWorkflowRoot(repositoryId)
-  : undefined;
-  return resolveWorkflowRoot(actions?.workflowRoot, text(override));
-}
-
 function workflowDirectoryFromRoot(workflowRoot: string) {
   return normalizeRepositoryRelativePath(path.posix.join(workflowRoot, "workflows"));
 }
 
+async function resolveRepositoryWorkflowDirectory(
+  actions: CreateGitForgeActionsOptions | undefined,
+  repositoryId: string,
+): Promise<string> {
+  const override = actions?.resolveWorkflowRoot
+  ? text(await actions.resolveWorkflowRoot(repositoryId))
+  : "";
+  if (override) return workflowDirectoryFromRoot(override);
+  if (text(actions?.workflowDirectory)) return normalizeRepositoryRelativePath(text(actions?.workflowDirectory));
+  return workflowDirectoryFromRoot(text(actions?.workflowRoot) || ".git-host");
+}
+
 async function listWorkflowDefinitionPaths(
   repositoryPath: string,
-  workflowRoot: string,
+  workflowDirectory: string,
   ref?: string,
 ): Promise<string[]> {
-  const workflowDirectory = workflowDirectoryFromRoot(workflowRoot);
   if (text(ref)) {
     const result = await runGit(["ls-tree", "-r", "--name-only", text(ref), "--", workflowDirectory], {
         cwd: repositoryPath,
@@ -164,7 +161,7 @@ async function readWorkflowDefinition(
 }
 
 async function listRepositoryWorkflows(options: ListRepositoryWorkflowsOptions): Promise<GitForgeWorkflow[]> {
-  const definitionPaths = await listWorkflowDefinitionPaths(options.repositoryPath, options.workflowRoot, options.ref);
+  const definitionPaths = await listWorkflowDefinitionPaths(options.repositoryPath, options.workflowDirectory, options.ref);
   const workflows = await Promise.all(definitionPaths.map(async(definitionPath) => (
         await readWorkflowDefinition(options.repositoryId, options.repositoryPath, definitionPath, options.ref)
   )));
@@ -173,12 +170,12 @@ async function listRepositoryWorkflows(options: ListRepositoryWorkflowsOptions):
 
 async function readRepositoryWorkflow(options: ReadRepositoryWorkflowOptions): Promise<GitForgeWorkflow> {
   const definitionPath = normalizeRepositoryRelativePath(text(options.workflowId));
-  const workflowDirectory = workflowDirectoryFromRoot(options.workflowRoot);
+  const workflowDirectory = options.workflowDirectory;
   if (!(definitionPath === workflowDirectory || definitionPath.startsWith(`${workflowDirectory}/`))) {
     throw new GitHostError("forge_workflow_definition_not_found", `Workflow "${options.workflowId}" is outside the configured workflow directory.`, {
         repositoryId: options.repositoryId,
         workflowId: options.workflowId,
-        workflowRoot: options.workflowRoot,
+        workflowDirectory,
     });
   }
   return await readWorkflowDefinition(
@@ -211,6 +208,6 @@ export {
   listRepositoryWorkflows,
   matchesWorkflowTrigger,
   readRepositoryWorkflow,
-  resolveRepositoryWorkflowRoot,
+  resolveRepositoryWorkflowDirectory,
   workflowDirectoryFromRoot,
 };

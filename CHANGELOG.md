@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.0
+
+- Added `actions.workflowDirectory`, the exact repository-relative folder that holds workflow files, such as `.ci/actions`. Without it, workflows are read from `<workflowRoot>/workflows` as before, and a root from `resolveWorkflowRoot` still wins.
+
 ## 5.0.0
 
 - Removed stars and watching. The forge no longer has `starRepository`, `unstarRepository`, `watchRepository`, `unwatchRepository` or `readSocialState`, the storage adapter no longer takes `social`, and the JSON API no longer answers `/social`, `/stars` or `/watch`. `GitForgeSocialState`, `GitForgeSocialStorage` and `ReadGitForgeRepositoryInput` are gone, `readOverview` takes only the repository id and its result has no `social` field, and the `star`, `unstar`, `watch` and `unwatch` activity kinds are gone.

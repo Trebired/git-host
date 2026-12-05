@@ -7,7 +7,7 @@ import type {
 } from "#14021226ec9b";
 import { text } from "#62f869522d1f";
 
-import { listRepositoryWorkflows, matchesWorkflowTrigger, resolveRepositoryWorkflowRoot } from "#nj0t6f5vyy3x";
+import { listRepositoryWorkflows, matchesWorkflowTrigger, resolveRepositoryWorkflowDirectory } from "#nj0t6f5vyy3x";
 import {
   ACTIVITY_LISTENER_SYMBOL,
   ACTIVITY_WRAPPED_SYMBOL,
@@ -39,13 +39,13 @@ async function enqueueWorkflowsForTrigger(
       commitHash: text(triggerContext.commit_hash, text(triggerContext.head_commit)),
       ref: text(triggerContext.ref, text(triggerContext.tag_name, text(triggerContext.branch, "HEAD"))),
   });
-  const workflowRoot = await resolveRepositoryWorkflowRoot(context.options.actions, repositoryId);
+  const workflowDirectory = await resolveRepositoryWorkflowDirectory(context.options.actions, repositoryId);
   const workflows = await listRepositoryWorkflows({
       filters: { enabled: true },
       ref: target.ref,
       repositoryId,
       repositoryPath: target.repositoryPath,
-      workflowRoot,
+      workflowDirectory,
   });
   const createdRuns = [];
   for (const workflow of workflows) {
@@ -158,8 +158,8 @@ function createReadApi(context: RuntimeContext) {
   return {
     async listWorkflows(repositoryId: string, filters?: import("#14021226ec9b").GitForgeWorkflowFilters) {
       const repositoryPath = await context.runtimeSupport.readRepositoryPath(repositoryId);
-      const workflowRoot = await resolveRepositoryWorkflowRoot(context.options.actions, repositoryId);
-      return await listRepositoryWorkflows({ filters, repositoryId, repositoryPath, workflowRoot });
+      const workflowDirectory = await resolveRepositoryWorkflowDirectory(context.options.actions, repositoryId);
+      return await listRepositoryWorkflows({ filters, repositoryId, repositoryPath, workflowDirectory });
     },
     async readWorkflow(repositoryId: string, workflowId: string) {
       const repositoryPath = await context.runtimeSupport.readRepositoryPath(repositoryId);

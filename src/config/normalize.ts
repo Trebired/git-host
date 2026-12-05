@@ -55,6 +55,7 @@ function normalizeActions(input: GitHostConfig["actions"]): CreateGitForgeAction
     runner: isRecord(input.runner) ? input.runner : undefined,
     shell: normalizeString(input.shell),
     workspaceRoot: normalizeString(input.workspaceRoot),
+    workflowDirectory: normalizeString(input.workflowDirectory),
     workflowRoot: normalizeString(input.workflowRoot),
   };
 }

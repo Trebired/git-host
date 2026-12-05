@@ -14,7 +14,7 @@ import type {
 import { text } from "#62f869522d1f";
 import { resolveWorkflowString } from "#6fxc5ur8a90x";
 import { normalizeEnv } from "#0v8uzq2zukc8";
-import { readRepositoryWorkflow, resolveRepositoryWorkflowRoot } from "#nj0t6f5vyy3x";
+import { readRepositoryWorkflow, resolveRepositoryWorkflowDirectory } from "#nj0t6f5vyy3x";
 import { runGit } from "#96b00569f1f4";
 import {
   buildExpressionContext,
@@ -160,13 +160,13 @@ function createUpdateStep(storage: GitForgeActionsStorage) {
 
 function createReadWorkflowAtRef(options: CreateGitForgeActionsRuntimeOptions) {
   return async(repositoryId: string, repositoryPath: string, ref: string | undefined, workflowId: string) => {
-    const workflowRoot = await resolveRepositoryWorkflowRoot(options.actions, repositoryId);
+    const workflowDirectory = await resolveRepositoryWorkflowDirectory(options.actions, repositoryId);
     return await readRepositoryWorkflow({
         ref,
         repositoryId,
         repositoryPath,
         workflowId,
-        workflowRoot,
+        workflowDirectory,
     });
   };
 }
