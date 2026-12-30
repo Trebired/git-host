@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { readPushContents, readRefTips } from "#hncci6kr5z6i";
 
 import { Server as GitSshServerTransport, utils as sshUtils } from "ssh2";
 
@@ -40,6 +41,7 @@ async function authenticateSshConnection(
 ) {
   const remoteAddress = text(connection?._sock?.remoteAddress);
   const username = text(ctx.username);
+  const method = text(ctx.method);
   if (
     ctx.method !== "publickey" ||
       !ctx.key ||
@@ -47,6 +49,7 @@ async function authenticateSshConnection(
   ) {
     rejectSshAuthentication(options, runtime, {
         message: "Only public key authentication is supported.",
+        method,
         outcome: "auth_rejected",
         remoteAddress,
         username,
@@ -67,6 +70,7 @@ async function authenticateSshConnection(
   if (!auth) {
     rejectSshAuthentication(options, runtime, {
         message: "SSH public key authentication failed.",
+        method,
         outcome: "auth_rejected",
         remoteAddress,
         username,
@@ -83,6 +87,7 @@ async function authenticateSshConnection(
     rejectSshAuthentication(options, runtime, {
         identity: auth.identity,
         message: "SSH public key validation failed.",
+        method,
         outcome: "auth_rejected",
         remoteAddress,
         remoteUser: auth.remoteUser,
@@ -98,6 +103,7 @@ async function authenticateSshConnection(
     rejectSshAuthentication(options, runtime, {
         identity: auth.identity,
         message: "SSH signature verification failed.",
+        method,
         outcome: "auth_rejected",
         remoteAddress,
         remoteUser: auth.remoteUser,
@@ -247,6 +253,7 @@ async function handleGitSshExec(
     writeGitSshFailure(channel, authz.message || "Permission denied.");
     return;
   }
+  const refsBefore = requested.wantsWrite ? await readRefTips(resolved.repository.path) : null;
   const child = spawn(requested.service, [resolved.repository.path], {
       env: {
         ...process.env,
@@ -256,12 +263,22 @@ async function handleGitSshExec(
       stdio: ["pipe", "pipe", "pipe"],
   });
   pipeGitProcessToChannel(child, channel);
-  child.on("close", (code) => {
+  child.on("close", async(code) => {
+      try {
+        channel.exit(Number(code) || 0);
+      } catch {}
+      try {
+        channel.close();
+      } catch {}
+      const push = Number(code) === 0
+      ? await readPushContents(resolved.repository.path, refsBefore).catch (() => undefined)
+      : undefined;
       const event = {
         command: requested.command,
         exitCode: Number(code) || 0,
         identity: auth.identity,
         outcome: Number(code) === 0 ? "completed" : "failed",
+        push,
         remoteAddress: auth.remoteAddress,
         remoteUser: authz.remoteUser || auth.remoteUser,
         repository: resolved.repository,
@@ -271,12 +288,6 @@ async function handleGitSshExec(
         wantsWrite: requested.wantsWrite,
       };
       writeSshAuditEvent(options, runtime, event);
-      try {
-        channel.exit(Number(code) || 0);
-      } catch {}
-      try {
-        channel.close();
-      } catch {}
   });
   child.on("error", (error: any) => {
       rejectSshAuthentication(options, runtime, {

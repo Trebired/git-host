@@ -50,7 +50,9 @@
     "prepublishOnly": "bun run typecheck && bun run verify:pack",
     "prepare:generated": "bun ./scripts/build/generated/tsconfig.mjs",
     "typecheck": "bun run prepare:generated && tsc --noEmit",
-    "verify:pack": "bun ./scripts/verify-pack.mjs"
+    "verify:pack": "bun ./scripts/verify-pack.mjs",
+    "verify:push": "bun ./scripts/verify/push.mjs",
+    "verify:signatures": "bun ./scripts/verify/signatures.mjs"
   },
   "dependencies": {
     "@package/logger-adapter": "npm:@trebired/logger-adapter@^0.8.5",

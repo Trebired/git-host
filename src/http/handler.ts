@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { spawn } from "node:child_process";
 import path from "node:path";
+import { readPushContents, readRefTips } from "#hncci6kr5z6i";
 import { logPackageInitialized } from "@package/logger-adapter";
 
 import { buildGitHostLogGroup, GIT_HOST_PACKAGE_NAME } from "#0bba403f3e43";
@@ -28,6 +29,7 @@ type HttpRequestState = {
   logGroup: string;
   logger: ReturnType<typeof resolveLogger>;
   method: string;
+  pushRead?: Promise<void>;
   remoteAddress: string;
   url: URL;
   verbose: boolean;
@@ -91,27 +93,35 @@ function registerHttpAudit(
   res.on("finish", () => {
       if (auditSent) return;
       auditSent = true;
-      const status = Number(res.statusCode) || state.audit.status || 500;
-      const outcome = finalizeHttpOutcome(status, state.audit.outcome);
-      const finalAudit = { ...state.audit, outcome, status };
-      emitHttpAuditEvent(options.onAuditEvent, finalAudit);
-      if (options.activity) void Promise.resolve(options.activity.recordHttpAuditEvent(finalAudit)).catch (() => {});
-      const metadata = {
-        message: state.audit.message,
-        method: state.method,
-        outcome,
-        pathname: state.url.pathname,
-        remoteAddress: state.remoteAddress,
-        remoteUser: state.audit.remoteUser,
-        repositoryKey: state.audit.repositoryKey,
-        service: state.audit.service,
-        status,
-        wantsWrite: state.audit.wantsWrite,
-      };
-      if (status >= 500) state.logger.error(state.logGroup, "http git request failed", metadata);
-      else if (status >= 400) state.logger.warn(state.logGroup, "http git request denied", metadata);
-      else if (state.verbose) state.logger.info(state.logGroup, "http git request completed", metadata);
+      void Promise.resolve(state.pushRead).catch (() => undefined).then(() => sendHttpAudit(res, options, state));
   });
+}
+
+function sendHttpAudit(
+  res: ServerResponse,
+  options: CreateGitHttpHandlerOptions,
+  state: HttpRequestState,
+) {
+  const status = Number(res.statusCode) || state.audit.status || 500;
+  const outcome = finalizeHttpOutcome(status, state.audit.outcome);
+  const finalAudit = { ...state.audit, outcome, status };
+  emitHttpAuditEvent(options.onAuditEvent, finalAudit);
+  if (options.activity) void Promise.resolve(options.activity.recordHttpAuditEvent(finalAudit)).catch (() => {});
+  const metadata = {
+    message: state.audit.message,
+    method: state.method,
+    outcome,
+    pathname: state.url.pathname,
+    remoteAddress: state.remoteAddress,
+    remoteUser: state.audit.remoteUser,
+    repositoryKey: state.audit.repositoryKey,
+    service: state.audit.service,
+    status,
+    wantsWrite: state.audit.wantsWrite,
+  };
+  if (status >= 500) state.logger.error(state.logGroup, "http git request failed", metadata);
+  else if (status >= 400) state.logger.warn(state.logGroup, "http git request denied", metadata);
+  else if (state.verbose) state.logger.info(state.logGroup, "http git request completed", metadata);
 }
 
 async function resolveHttpRepository(
@@ -278,7 +288,18 @@ async function handleGitHttpRequest(req: IncomingMessage, res: ServerResponse, o
   if (!resolved) return;
   const authorized = await authorizeHttpRequest(req, res, options, state, resolved);
   if (!authorized) return;
-  proxyGitHttpBackend(req, res, state, spawnGitHttpBackend(req, state, resolved, authorized));
+  const pushing = resolved.wantsWrite && state.method === "POST";
+  const refsBefore = pushing ? await readRefTips(resolved.repository.path) : null;
+  const child = spawnGitHttpBackend(req, state, resolved, authorized);
+  if (pushing) {
+    state.pushRead = new Promise<void>((resolve) => {
+        child.on("close", async(code) => {
+            if (Number(code) === 0) state.audit.push = await readPushContents(resolved.repository.path, refsBefore).catch (() => undefined);
+            resolve();
+        });
+    });
+  }
+  proxyGitHttpBackend(req, res, state, child);
 }
 
 function createGitHttpHandler(options: CreateGitHttpHandlerOptions) {

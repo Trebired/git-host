@@ -211,6 +211,9 @@
       "#a9f1d698c0aa": [
         "../../../src/core/create_git_host/remote_methods.ts"
       ],
+      "#akwofjo55tgi": [
+        "../../../scripts/verify/signatures.mjs"
+      ],
       "#arhpamot5o19": [
         "../../../src/core/forge_actions/runtime/job/execute.ts"
       ],
@@ -261,6 +264,9 @@
       ],
       "#dgva9nbex90h": [
         "../../../scripts/build/generated/tsconfig.mjs"
+      ],
+      "#dqrdvvdpp443": [
+        "../../../src/types/host/signatures.ts"
       ],
       "#e1ead083c558": [
         "../../../src/api/socket/events.ts"
@@ -316,11 +322,17 @@
       "#gvc0petxh683": [
         "../../../src/core/actions/expressions/read.ts"
       ],
+      "#gxfc63pd3q34": [
+        "../../../src/core/signatures.ts"
+      ],
       "#gzjgum0vj7q8": [
         "../../../src/core/forge_actions/runtime_support.ts"
       ],
       "#ha60kf0g69sv": [
         "../../../src/utils/http.ts"
+      ],
+      "#hncci6kr5z6i": [
+        "../../../src/core/push_contents.ts"
       ],
       "#hr8v10o04lk3": [
         "../../../src/core/forge_actions/job/context.ts"
@@ -375,6 +387,9 @@
       ],
       "#nrwhc6mfbef8": [
         "../../../src/core/create/git/host_runtime.ts"
+      ],
+      "#o2e5smt4y1fl": [
+        "../../../scripts/verify/push.mjs"
       ],
       "#o538xjjiyf7m": [
         "../../../src/core/actions/node_runner.ts"

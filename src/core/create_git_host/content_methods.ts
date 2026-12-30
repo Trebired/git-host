@@ -12,7 +12,9 @@ import type {
   ResolveInspectionTargetOptions,
   SearchRepositoryOptions,
   ResolveArchiveOptions,
+  GitSigningKey,
 } from "#14021226ec9b";
+import { verifyRepositoryCommitSignatures } from "#gxfc63pd3q34";
 import {
   listRepositoryTree,
   readRepositoryBlame,
@@ -45,6 +47,7 @@ GitHost,
 |"resolveArchiveLinks"
 |"resolveInspectionTarget"
 |"search"
+|"verifyCommitSignatures"
 > {
   const { archiveService, resolveRepository } = context;
 
@@ -62,6 +65,11 @@ GitHost,
     async readCommit(repositoryId: string, commitRef: string) {
       const repository = await resolveRepository(repositoryId);
       return await readRepositoryCommit(repository, commitRef);
+    },
+
+    async verifyCommitSignatures(repositoryId: string, hashes: string[], keys: GitSigningKey[]) {
+      const repository = await resolveRepository(repositoryId);
+      return await verifyRepositoryCommitSignatures(repository, hashes, keys);
     },
 
     async readBlame(repositoryId: string, blameOptions: ReadBlameOptions) {

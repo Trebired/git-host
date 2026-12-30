@@ -21,6 +21,7 @@ import type {
   GitTreeSnapshot,
   GitWorkingTree,
 } from "#666a84ce027e";
+import type { GitCommitSignature, GitSigningKey } from "./signatures.js";
 import type {
   CherryPickInput,
   CheckoutBranchInput,
@@ -85,6 +86,7 @@ type GitHost = {
   readBlame(repositoryId: string, options: ReadBlameOptions): Promise<GitBlame>;
   readBlob(repositoryId: string, options: ReadBlobOptions): Promise<GitBlob>;
   readCommit(repositoryId: string, commitRef: string): Promise<GitCommitDetail>;
+  verifyCommitSignatures(repositoryId: string, hashes: string[], keys: GitSigningKey[]): Promise<Record<string, GitCommitSignature>>;
   readDirectory(repositoryId: string, options?: ReadDirectoryOptions): Promise<GitDirectorySnapshot>;
   readFile(repositoryId: string, options: ReadFileOptions): Promise<GitFileSnapshot>;
   readTag(repositoryId: string, tagName: string): Promise<GitTagDetail>;

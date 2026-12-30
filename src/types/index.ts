@@ -190,6 +190,14 @@ export type {
   UpdateGitForgeWorkflowInput,
 } from "./forge.js";
 export type {
+  GitCommitSignature,
+  GitCommitSignatureStatus,
+  GitPushCommit,
+  GitPushContents,
+  GitPushRefUpdate,
+  GitSigningKey,
+} from "./host/signatures.js";
+export type {
   CreateGitApiHandlerOptions,
   CreateGitApiSocketServerOptions,
   CreateGitHttpHandlerOptions,

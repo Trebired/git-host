@@ -94,6 +94,14 @@ export {
 export type { GitHostErrorCode } from "./errors.js";
 export type { GenerateGitSshKeyPairOptions, GitSshKeyAlgorithm, GitSshKeyPair } from "./ssh/keys.js";
 export type {
+  GitCommitSignature,
+  GitCommitSignatureStatus,
+  GitPushCommit,
+  GitPushContents,
+  GitPushRefUpdate,
+  GitSigningKey,
+} from "./types/index.ts";
+export type {
   CancelGitForgeWorkflowRunInput,
   BuildGitEnvOptions,
   CherryPickInput,

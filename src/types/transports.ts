@@ -5,6 +5,7 @@ import type { GitHostLogger, GitHostLoggerAdapter, MaybePromise } from "./common
 import type { GitForgeTransportActivityRecorder } from "./forge.js";
 import type { GitHost } from "./host.js";
 import type { GitRepositoryHandle } from "./repository.js";
+import type { GitPushContents } from "./host/signatures.js";
 
 type GitApiResource =
 |"action"
@@ -95,6 +96,7 @@ type GitHttpAuditEvent = {
   method: string;
   outcome: GitHttpAuditOutcome;
   pathname: string;
+  push?: GitPushContents;
   remoteAddress: string;
   remoteUser: string;
   repository?: GitRepositoryHandle;
@@ -173,7 +175,9 @@ type GitSshAuditEvent = {
   exitCode?: number;
   identity?: unknown;
   message?: string;
+  method?: string;
   outcome: GitSshAuditOutcome;
+  push?: GitPushContents;
   remoteAddress: string;
   remoteUser?: string;
   repository?: GitRepositoryHandle;
