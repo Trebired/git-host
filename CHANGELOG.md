@@ -1,7 +1,6 @@
 # Changelog
 
-## Unreleased
-
+## 5.2.0
 - A rejected SSH authentication now carries `method` in its audit event (`publickey`, `password`, `keyboard-interactive`, `none` or another), so an app can tell a password guess on the key-only server from the `none` probe every client sends first or an extra key it offers.
 - Added `verifyCommitSignatures(repositoryId, hashes, keys)`. It checks SSH-signed commits (ed25519, RSA and ECDSA) against the public keys you pass and answers per commit `verified` with the matching key id, `unsigned`, `unknown_key` (another key, or a GPG or X.509 signature) or `bad`.
 - A completed push over SSH or HTTP now carries `push` in its audit event: the refs it changed (`refUpdates`) and the commits it brought in (`commits`, up to 500, with author and committer email).
